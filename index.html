@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Cash Rewards</title>
+  <script src="https://telegram.org"></script>
+  <script src="https://libtl.com" data-zone="12456822" data-sdk="show_12456822"></script>
+  
+  <style>
+    body { font-family: sans-serif; text-align: center; padding: 30px 20px; background: #1c1c1e; color: white; }
+    .card { background: #2c2c2e; padding: 20px; border-radius: 14px; margin: 20px auto; max-width: 360px; }
+    .balance { font-size: 32px; font-weight: bold; color: #34c759; margin: 10px 0; }
+    button { width: 100%; padding: 15px; font-size: 16px; font-weight: bold; border: none; border-radius: 10px; background: #2ea6ff; color: white; cursor: pointer; margin-top: 10px; }
+    button:active { opacity: 0.8; }
+  </style>
+</head>
+<body>
+  <h2>Daily Cash Rewards</h2>
+  <div class="card">
+    <div>Your Balance</div>
+    <div class="balance" id="bal">0 Points</div>
+    <p>Watch a short ad to earn +50 Points!</p>
+    <button onclick="watchAd()">Watch Ad & Earn</button>
+  </div>
+
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.expand();
+
+    let points = parseInt(localStorage.getItem('user_points') || '0');
+    document.getElementById('bal').innerText = points + ' Points';
+function watchAd() {
+      show_12456822('pop').then(() => {
+        points += 50;
+        localStorage.setItem('user_points', points);
+        document.getElementById('bal').innerText = points + ' Points';
+        alert('Reward claimed! +50 Points added.');
+      }).catch((e) => {
+        alert('Ad could not load right now. Please try again.');
+      });
+    }
+  </script>
+</body>
+</html>
