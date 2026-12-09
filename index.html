@@ -8,11 +8,17 @@
   <script src="https://libtl.com" data-zone="12456822" data-sdk="show_12456822"></script>
   
   <style>
-    body { font-family: sans-serif; text-align: center; padding: 30px 20px; background: #1c1c1e; color: white; }
-    .card { background: #2c2c2e; padding: 20px; border-radius: 14px; margin: 20px auto; max-width: 360px; }
-    .balance { font-size: 32px; font-weight: bold; color: #34c759; margin: 10px 0; }
-    button { width: 100%; padding: 15px; font-size: 16px; font-weight: bold; border: none; border-radius: 10px; background: #2ea6ff; color: white; cursor: pointer; margin-top: 10px; }
+    body { font-family: sans-serif; text-align: center; padding: 20px 15px 80px; background: #1c1c1e; color: white; margin: 0; }
+    .card { background: #2c2c2e; padding: 20px; border-radius: 14px; margin: 15px auto; max-width: 380px; }
+    .balance { font-size: 32px; font-weight: bold; color: #34c759; margin: 8px 0; }
+    button { width: 100%; padding: 14px; font-size: 16px; font-weight: bold; border: none; border-radius: 10px; background: #2ea6ff; color: white; cursor: pointer; margin-top: 10px; }
     button:active { opacity: 0.8; }
+    input, select { width: 100%; padding: 12px; margin-top: 10px; border-radius: 8px; border: 1px solid #444; background: #1c1c1e; color: white; box-sizing: border-box; font-size: 15px; }
+    .nav { position: fixed; bottom: 0; left: 0; right: 0; background: #2c2c2e; display: flex; border-top: 1px solid #3a3a3c; }
+    .nav button { margin: 0; border-radius: 0; background: transparent; color: #8e8e93; font-size: 14px; padding: 15px 0; }
+    .nav button.active { color: #2ea6ff; border-top: 2px solid #2ea6ff; }
+    .section { display: none; }
+    .section.active { display: block; }
   </style>
 </head>
 <body>
@@ -20,26 +26,109 @@
   <div class="card">
     <div>Your Balance</div>
     <div class="balance" id="bal">0 Points</div>
-    <p>Watch a short ad to earn +50 Points!</p>
-    <button onclick="watchAd()">Watch Ad & Earn</button>
+    <small style="color: #8e8e93;">5,000 Points = ₦1,000 / $1 USDT</small>
+  </div>
+
+  <!-- EARN TAB -->
+  <div id="earn" class="section active">
+    <div class="card">
+      <h3>Watch & Earn</h3>
+      <p>Watch a short sponsored ad to earn <b>+50 Points</b>.</p>
+      <button onclick="watchAd()">Watch Ad & Earn (+50)</button>
+    </div>
+  </div>
+
+  <!-- REFERRAL TAB -->
+  <div id="invite" class="section">
+    <div class="card">
+      <h3>Invite Friends</h3>
+      <p>Share your link and earn <b>+200 Points</b> for every friend who joins!</p>
+      <input type="text" id="refLink" readonly />
+      <button onclick="copyRef()">Copy Referral Link</button>
+    </div>
+  </div>
+
+  <!-- WITHDRAW TAB -->
+  <div id="withdraw" class="section">
+    <div class="card">
+      <h3>Withdraw Earnings</h3>
+      <p style="font-size: 14px; color: #aeaeb2;">Minimum withdrawal: <b>5,000 Points</b></p>
+      <select id="method">
+        <option value="OPay">OPay (NGN)</option>
+        <option value="PalmPay">PalmPay (NGN)</option>
+        <option value="Bank Transfer">Nigerian Bank Transfer</option>
+        <option value="USDT (BEP20)">USDT (BEP20 Wallet)</option>
+      </select>
+      <input type="text" id="accountDetails" placeholder="Account Number & Bank / Wallet Address" />
+      <input type="text" id="accountName" placeholder="Account Name (or Telegram @username)" />
+      <button onclick="requestWithdraw()">Submit Withdrawal</button>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAVIGATION -->
+  <div class="nav">
+    <button id="btn-earn" class="active" onclick="showTab('earn')">Earn</button>
+    <button id="btn-invite" onclick="showTab('invite')">Invite</button>
+    <button id="btn-withdraw" onclick="showTab('withdraw')">Withdraw</button>
   </div>
 
   <script>
     const tg = window.Telegram.WebApp;
     tg.expand();
 
+    // Load points
     let points = parseInt(localStorage.getItem('user_points') || '0');
     document.getElementById('bal').innerText = points + ' Points';
-function watchAd() {
+
+    // Set unique referral link using Telegram User ID
+    const userId = tg.initDataUnsafe?.user?.id || 'guest';
+    document.getElementById('refLink').value = 'https://t.me' + userId;
+
+    function showTab(tabName) {
+      document.querySelectorAll('.section').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav button').forEach(el => el.classList.remove('active'));
+      document.getElementById(tabName).classList.add('active');
+      document.getElementById('btn-' + tabName).classList.add('active');
+    }
+
+    function watchAd() {
       show_12456822('pop').then(() => {
         points += 50;
         localStorage.setItem('user_points', points);
         document.getElementById('bal').innerText = points + ' Points';
         alert('Reward claimed! +50 Points added.');
-      }).catch((e) => {
+      }).catch(() => {
         alert('Ad could not load right now. Please try again.');
       });
+    }
+
+    function copyRef() {
+      const copyText = document.getElementById('refLink');
+      copyText.select();
+      navigator.clipboard.writeText(copyText.value);
+      alert('Referral link copied! Share it with your friends.');
+    }
+
+    function requestWithdraw() {
+      const method = document.getElementById('method').value;
+      const details = document.getElementById('accountDetails').value.trim();
+      const name = document.getElementById('accountName').value.trim();
+
+      if (points < 5000) {
+        alert('You need at least 5,000 Points to withdraw. Keep watching ads!');
+        return;
+      }
+      if (!details || !name) {
+        alert('Please fill in your account details and name.');
+        return;
+      }
+
+      points -= 5000;
+      localStorage.setItem('user_points', points);
+      document.getElementById('bal').innerText = points + ' Points';
+      alert('Withdrawal request of 5,000 Points via ' + method + ' submitted! Processing takes 24–48 hours.');
     }
   </script>
 </body>
 </html>
+
