@@ -9,7 +9,7 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
   <!-- Your Ad SDK -->
-  <script src='//libtl.com/sdk.js' data-zone='12456822' data-sdk='show_12456822'></script>
+  <script src='//libtl.com/sdk.js' data-zone='3613980' data-sdk='show_3613980'></script>
 
   <style>
     * {
@@ -330,7 +330,7 @@
     }
 
     function watchAd() {
-      if (typeof show_12456822 !== "function") {
+      if (typeof show_3613980 !== "function") {
         setEarnStatus("Ad SDK loading... please wait a moment and try again.", "#f87171");
         return;
       }
@@ -340,7 +340,7 @@
       btn.innerText = "Loading Ad...";
       setEarnStatus("Opening ad...");
 
-      show_12456822('pop').then(() => {
+      show_3613980('pop').then(() => {
         points += POINTS_PER_AD;
         localStorage.setItem("dcr_points", points.toString());
         renderUI();
