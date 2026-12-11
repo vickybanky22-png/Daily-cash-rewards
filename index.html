@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,7 +9,7 @@
   <!-- Telegram Web App SDK -->
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
-  <!-- Your Ad SDK -->
+  <!-- Ad SDK for DailyCashRewards_bot (Zone 3613980) -->
   <script src='//libtl.com/sdk.js' data-zone='3613980' data-sdk='show_3613980'></script>
 
   <style>
@@ -279,13 +280,11 @@
       startParam = tg.initDataUnsafe?.start_param || null;
     }
 
-    // Fallback check for ?start=... in URL if opened outside Telegram
     if (!startParam) {
       const urlParams = new URLSearchParams(window.location.search);
       startParam = urlParams.get("start");
     }
 
-    // Set user's personal referral link
     const inviteLinkEl = document.getElementById("inviteLinkBox");
     if (currentUserId) {
       inviteLinkEl.innerText = `https://t.me/${BOT_USERNAME}?start=${currentUserId}`;
@@ -293,7 +292,6 @@
       inviteLinkEl.innerText = `https://t.me/${BOT_USERNAME}?start=demo_user`;
     }
 
-    // Credit referral bonus once if user arrived via a valid referral code
     function processReferral() {
       if (!alreadyReferred && startParam && startParam !== String(currentUserId)) {
         alreadyReferred = true;
@@ -414,4 +412,3 @@
   </script>
 </body>
 </html>
-
