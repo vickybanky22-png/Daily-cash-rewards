@@ -2,132 +2,415 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Daily Cash Rewards</title>
-  <script src="https://telegram.org"></script>
-  <script src="https://libtl.com" data-zone="12456822" data-sdk="show_12456822"></script>
-  
+
+  <!-- Telegram Web App SDK -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+  <!-- Your Ad SDK -->
+  <script src='//libtl.com/sdk.js' data-zone='12456822' data-sdk='show_12456822'></script>
+
   <style>
-    body { font-family: sans-serif; text-align: center; padding: 20px 15px 80px; background: #1c1c1e; color: white; margin: 0; }
-    .card { background: #2c2c2e; padding: 20px; border-radius: 14px; margin: 15px auto; max-width: 380px; }
-    .balance { font-size: 32px; font-weight: bold; color: #34c759; margin: 8px 0; }
-    button { width: 100%; padding: 14px; font-size: 16px; font-weight: bold; border: none; border-radius: 10px; background: #2ea6ff; color: white; cursor: pointer; margin-top: 10px; }
-    button:active { opacity: 0.8; }
-    input, select { width: 100%; padding: 12px; margin-top: 10px; border-radius: 8px; border: 1px solid #444; background: #1c1c1e; color: white; box-sizing: border-box; font-size: 15px; }
-    .nav { position: fixed; bottom: 0; left: 0; right: 0; background: #2c2c2e; display: flex; border-top: 1px solid #3a3a3c; }
-    .nav button { margin: 0; border-radius: 0; background: transparent; color: #8e8e93; font-size: 14px; padding: 15px 0; }
-    .nav button.active { color: #2ea6ff; border-top: 2px solid #2ea6ff; }
-    .section { display: none; }
-    .section.active { display: block; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: #121212;
+      color: #f3f4f6;
+      min-height: 100vh;
+      padding: 20px 16px 84px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 420px;
+    }
+
+    .top-title {
+      text-align: center;
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 18px;
+      color: #ffffff;
+    }
+
+    .card {
+      background-color: #1e1e1e;
+      border: 1px solid #2c2c2c;
+      border-radius: 14px;
+      padding: 22px 18px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .small-label {
+      font-size: 13px;
+      color: #9ca3af;
+      margin-bottom: 8px;
+    }
+
+    .points-big {
+      font-size: 34px;
+      font-weight: 800;
+      color: #22c55e;
+      margin-bottom: 8px;
+    }
+
+    .rate-text {
+      font-size: 13px;
+      color: #d1d5db;
+    }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 10px;
+    }
+
+    .desc-text {
+      font-size: 14px;
+      color: #d1d5db;
+      line-height: 1.45;
+      margin-bottom: 18px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .stat-box {
+      background-color: #121212;
+      border: 1px solid #2c2c2c;
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .stat-num {
+      font-size: 18px;
+      font-weight: 700;
+      color: #38bdf8;
+      margin-bottom: 4px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: #9ca3af;
+    }
+
+    .btn-blue {
+      width: 100%;
+      padding: 14px 16px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #ffffff;
+      background-color: #2563eb;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .btn-blue:disabled {
+      background-color: #374151;
+      color: #9ca3af;
+      cursor: not-allowed;
+    }
+
+    .status {
+      margin-top: 12px;
+      font-size: 13px;
+      min-height: 18px;
+      color: #fbbf24;
+    }
+
+    .tab-page {
+      display: none;
+    }
+
+    .tab-page.active {
+      display: block;
+    }
+
+    .input-dark {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid #374151;
+      background-color: #121212;
+      color: #ffffff;
+      font-size: 14px;
+      margin-bottom: 12px;
+      text-align: left;
+    }
+
+    .ref-box {
+      background-color: #121212;
+      border: 1px dashed #4b5563;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 13px;
+      color: #93c5fd;
+      word-break: break-all;
+      margin-bottom: 12px;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 62px;
+      background-color: #18181b;
+      border-top: 1px solid #27272a;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+    }
+
+    .nav-btn {
+      flex: 1;
+      height: 100%;
+      background: none;
+      border: none;
+      color: #9ca3af;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      color: #3b82f6;
+    }
   </style>
 </head>
 <body>
-  <h2>Daily Cash Rewards</h2>
-  <div class="card">
-    <div>Your Balance</div>
-    <div class="balance" id="bal">0 Points</div>
-    <small style="color: #8e8e93;">5,000 Points = ₦1,000 / $1 USDT</small>
-  </div>
+  <div class="app">
+    <div class="top-title">Daily Cash Rewards</div>
 
-  <!-- EARN TAB -->
-  <div id="earn" class="section active">
-    <div class="card">
-      <h3>Watch & Earn</h3>
-      <p>Watch a short sponsored ad to earn <b>+50 Points</b>.</p>
-      <button onclick="watchAd()">Watch Ad & Earn (+50)</button>
+    <!-- EARN TAB -->
+    <div id="page-earn" class="tab-page active">
+      <div class="card">
+        <div class="small-label">Your Balance</div>
+        <div class="points-big"><span id="pointsDisplay">0</span> Points</div>
+        <div class="rate-text">5,000 Points = &#8358;1,000 / $1 USDT</div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">Watch &amp; Earn</div>
+        <div class="desc-text">Watch a short sponsored ad to earn <strong>+50 Points</strong>.</div>
+        <button id="watchAdBtn" class="btn-blue" onclick="watchAd()">Watch Ad &amp; Earn (+50)</button>
+        <div id="earnStatus" class="status"></div>
+      </div>
     </div>
-  </div>
 
-  <!-- REFERRAL TAB -->
-  <div id="invite" class="section">
-    <div class="card">
-      <h3>Invite Friends</h3>
-      <p>Share your link and earn <b>+200 Points</b> for every friend who joins!</p>
-      <input type="text" id="refLink" readonly />
-      <button onclick="copyRef()">Copy Referral Link</button>
+    <!-- INVITE / REFERRAL TAB -->
+    <div id="page-invite" class="tab-page">
+      <div class="card">
+        <div class="section-title">Referral Program</div>
+        <div class="desc-text">
+          Share your invite link and earn <strong>+100 Points</strong> per referral!
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-num" id="refCountDisplay">0</div>
+            <div class="stat-label">Referrals</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" id="refPointsDisplay">0</div>
+            <div class="stat-label">Referral Points</div>
+          </div>
+        </div>
+
+        <div id="inviteLinkBox" class="ref-box">https://t.me/DailyCashRewards_bot</div>
+        <button class="btn-blue" onclick="copyInviteLink()">Copy Referral Link</button>
+        <div id="inviteStatus" class="status"></div>
+      </div>
     </div>
-  </div>
 
-  <!-- WITHDRAW TAB -->
-  <div id="withdraw" class="section">
-    <div class="card">
-      <h3>Withdraw Earnings</h3>
-      <p style="font-size: 14px; color: #aeaeb2;">Minimum withdrawal: <b>5,000 Points</b></p>
-      <select id="method">
-        <option value="OPay">OPay (NGN)</option>
-        <option value="PalmPay">PalmPay (NGN)</option>
-        <option value="Bank Transfer">Nigerian Bank Transfer</option>
-        <option value="USDT (BEP20)">USDT (BEP20 Wallet)</option>
-      </select>
-      <input type="text" id="accountDetails" placeholder="Account Number & Bank / Wallet Address" />
-      <input type="text" id="accountName" placeholder="Account Name (or Telegram @username)" />
-      <button onclick="requestWithdraw()">Submit Withdrawal</button>
+    <!-- WITHDRAW TAB -->
+    <div id="page-withdraw" class="tab-page">
+      <div class="card">
+        <div class="section-title">Withdraw Rewards</div>
+        <div class="desc-text">Minimum withdrawal: <strong>5,000 Points</strong> (&#8358;1,000 / $1 USDT).</div>
+        <input type="text" id="payoutDetails" class="input-dark" placeholder="Enter Bank Account / Naira / USDT Wallet" />
+        <button class="btn-blue" onclick="requestWithdraw()">Request Withdrawal</button>
+        <div id="withdrawStatus" class="status"></div>
+      </div>
     </div>
   </div>
 
   <!-- BOTTOM NAVIGATION -->
-  <div class="nav">
-    <button id="btn-earn" class="active" onclick="showTab('earn')">Earn</button>
-    <button id="btn-invite" onclick="showTab('invite')">Invite</button>
-    <button id="btn-withdraw" onclick="showTab('withdraw')">Withdraw</button>
-  </div>
+  <nav class="bottom-nav">
+    <button id="nav-earn" class="nav-btn active" onclick="switchTab('earn')">Earn</button>
+    <button id="nav-invite" class="nav-btn" onclick="switchTab('invite')">Invite</button>
+    <button id="nav-withdraw" class="nav-btn" onclick="switchTab('withdraw')">Withdraw</button>
+  </nav>
 
   <script>
-    const tg = window.Telegram.WebApp;
-    tg.expand();
+    const tg = window.Telegram?.WebApp;
+    const BOT_USERNAME = "DailyCashRewards_bot";
+    const POINTS_PER_AD = 50;
+    const REFERRAL_BONUS = 100;
+    const MIN_WITHDRAW_POINTS = 5000;
 
-    // Load points
-    let points = parseInt(localStorage.getItem('user_points') || '0');
-    document.getElementById('bal').innerText = points + ' Points';
+    let points = parseInt(localStorage.getItem("dcr_points") || "0", 10);
+    let refCount = parseInt(localStorage.getItem("dcr_ref_count") || "0", 10);
+    let refPoints = parseInt(localStorage.getItem("dcr_ref_points") || "0", 10);
+    let alreadyReferred = localStorage.getItem("dcr_referred_done") === "true";
 
-    // Set unique referral link using Telegram User ID
-    const userId = tg.initDataUnsafe?.user?.id || 'guest';
-    document.getElementById('refLink').value = 'https://t.me' + userId;
+    let currentUserId = null;
+    let startParam = null;
 
-    function showTab(tabName) {
-      document.querySelectorAll('.section').forEach(el => el.classList.remove('active'));
-      document.querySelectorAll('.nav button').forEach(el => el.classList.remove('active'));
-      document.getElementById(tabName).classList.add('active');
-      document.getElementById('btn-' + tabName).classList.add('active');
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      currentUserId = tg.initDataUnsafe?.user?.id || null;
+      startParam = tg.initDataUnsafe?.start_param || null;
+    }
+
+    // Fallback check for ?start=... in URL if opened outside Telegram
+    if (!startParam) {
+      const urlParams = new URLSearchParams(window.location.search);
+      startParam = urlParams.get("start");
+    }
+
+    // Set user's personal referral link
+    const inviteLinkEl = document.getElementById("inviteLinkBox");
+    if (currentUserId) {
+      inviteLinkEl.innerText = `https://t.me/${BOT_USERNAME}?start=${currentUserId}`;
+    } else {
+      inviteLinkEl.innerText = `https://t.me/${BOT_USERNAME}?start=demo_user`;
+    }
+
+    // Credit referral bonus once if user arrived via a valid referral code
+    function processReferral() {
+      if (!alreadyReferred && startParam && startParam !== String(currentUserId)) {
+        alreadyReferred = true;
+        refCount += 1;
+        refPoints += REFERRAL_BONUS;
+        points += REFERRAL_BONUS;
+
+        localStorage.setItem("dcr_referred_done", "true");
+        localStorage.setItem("dcr_ref_count", refCount.toString());
+        localStorage.setItem("dcr_ref_points", refPoints.toString());
+        localStorage.setItem("dcr_points", points.toString());
+
+        if (tg) {
+          tg.sendData(JSON.stringify({
+            action: "referral",
+            referrer_id: startParam,
+            referred_user_id: currentUserId,
+            bonus: REFERRAL_BONUS
+          }));
+        }
+      }
+    }
+
+    function renderUI() {
+      document.getElementById("pointsDisplay").innerText = points.toLocaleString();
+      document.getElementById("refCountDisplay").innerText = refCount.toLocaleString();
+      document.getElementById("refPointsDisplay").innerText = refPoints.toLocaleString();
+    }
+
+    function setEarnStatus(msg, color = "#fbbf24") {
+      const el = document.getElementById("earnStatus");
+      el.style.color = color;
+      el.innerText = msg;
     }
 
     function watchAd() {
+      if (typeof show_12456822 !== "function") {
+        setEarnStatus("Ad SDK loading... please wait a moment and try again.", "#f87171");
+        return;
+      }
+
+      const btn = document.getElementById("watchAdBtn");
+      btn.disabled = true;
+      btn.innerText = "Loading Ad...";
+      setEarnStatus("Opening ad...");
+
       show_12456822('pop').then(() => {
-        points += 50;
-        localStorage.setItem('user_points', points);
-        document.getElementById('bal').innerText = points + ' Points';
-        alert('Reward claimed! +50 Points added.');
+        points += POINTS_PER_AD;
+        localStorage.setItem("dcr_points", points.toString());
+        renderUI();
+        setEarnStatus(`+${POINTS_PER_AD} Points added to your balance!`, "#4ade80");
+        btn.disabled = false;
+        btn.innerText = `Watch Ad & Earn (+${POINTS_PER_AD})`;
       }).catch(() => {
-        alert('Ad could not load right now. Please try again.');
+        setEarnStatus("Ad was closed or unavailable. Try again.", "#f87171");
+        btn.disabled = false;
+        btn.innerText = `Watch Ad & Earn (+${POINTS_PER_AD})`;
       });
     }
 
-    function copyRef() {
-      const copyText = document.getElementById('refLink');
-      copyText.select();
-      navigator.clipboard.writeText(copyText.value);
-      alert('Referral link copied! Share it with your friends.');
+    function switchTab(tab) {
+      ["earn", "invite", "withdraw"].forEach(name => {
+        document.getElementById("page-" + name).classList.toggle("active", name === tab);
+        document.getElementById("nav-" + name).classList.toggle("active", name === tab);
+      });
+    }
+
+    function copyInviteLink() {
+      const text = document.getElementById("inviteLinkBox").innerText;
+      const statusEl = document.getElementById("inviteStatus");
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          statusEl.style.color = "#4ade80";
+          statusEl.innerText = "Referral link copied!";
+        }).catch(() => {
+          statusEl.style.color = "#fbbf24";
+          statusEl.innerText = "Copy link manually from the box above.";
+        });
+      } else {
+        statusEl.style.color = "#fbbf24";
+        statusEl.innerText = "Copy link manually from the box above.";
+      }
     }
 
     function requestWithdraw() {
-      const method = document.getElementById('method').value;
-      const details = document.getElementById('accountDetails').value.trim();
-      const name = document.getElementById('accountName').value.trim();
+      const details = document.getElementById("payoutDetails").value.trim();
+      const statusEl = document.getElementById("withdrawStatus");
 
-      if (points < 5000) {
-        alert('You need at least 5,000 Points to withdraw. Keep watching ads!');
+      if (points < MIN_WITHDRAW_POINTS) {
+        statusEl.style.color = "#f87171";
+        statusEl.innerText = `You need at least ${MIN_WITHDRAW_POINTS.toLocaleString()} Points to withdraw.`;
         return;
       }
-      if (!details || !name) {
-        alert('Please fill in your account details and name.');
+      if (!details) {
+        statusEl.style.color = "#f87171";
+        statusEl.innerText = "Please enter your payout details first.";
         return;
       }
 
-      points -= 5000;
-      localStorage.setItem('user_points', points);
-      document.getElementById('bal').innerText = points + ' Points';
-      alert('Withdrawal request of 5,000 Points via ' + method + ' submitted! Processing takes 24–48 hours.');
+      if (tg) {
+        tg.sendData(JSON.stringify({
+          action: "withdraw",
+          points: points,
+          details: details
+        }));
+      }
+
+      points -= MIN_WITHDRAW_POINTS;
+      localStorage.setItem("dcr_points", points.toString());
+      renderUI();
+      document.getElementById("payoutDetails").value = "";
+      statusEl.style.color = "#4ade80";
+      statusEl.innerText = "Withdrawal request submitted!";
     }
+
+    processReferral();
+    renderUI();
   </script>
 </body>
 </html>
